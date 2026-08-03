@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تسجيل الدخول - مغسلة لمعة ونقاء</title>
+    <title>تسجيل الدخول / إنشاء حساب - مغسلة لمعة ونقاء</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -24,8 +24,10 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
         }
 
         .login-card {
@@ -58,7 +60,7 @@
         }
 
         .form-group {
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         label {
@@ -105,39 +107,99 @@
             background-color: var(--primary-dark);
         }
 
-        #error-msg {
-            color: #dc2626;
+        #msg {
             text-align: center;
             font-size: 13px;
             margin-top: 14px;
             font-weight: 600;
+        }
+
+        .error-text {
+            color: #dc2626;
+        }
+
+        .success-text {
+            color: #16a34a;
+        }
+
+        .toggle-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .toggle-link span {
+            color: var(--primary);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .hidden {
+            display: none;
         }
     </style>
 </head>
 <body>
 
     <div class="login-card">
-        <div class="logo-area">
-            <i class="fa-solid fa-car-burst"></i>
-            <h2>تسجيل الدخول</h2>
+        <!-- نموذج تسجيل الدخول -->
+        <div id="loginSection">
+            <div class="logo-area">
+                <i class="fa-solid fa-car-burst"></i>
+                <h2 id="card-title">تسجيل الدخول</h2>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" required placeholder="example@domain.com">
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور</label>
+                    <input type="password" id="loginPassword" required placeholder="********">
+                </div>
+                <button type="submit" class="btn-submit" id="loginBtn">تسجيل الدخول</button>
+            </form>
+            <div class="toggle-link">
+                ليس لديك حساب؟ <span id="toSignup">إنشاء حساب جديد</span>
+            </div>
         </div>
-        <form id="loginForm">
-            <div class="form-group">
-                <label>البريد الإلكتروني</label>
-                <input type="email" id="email" required placeholder="example@domain.com">
+
+        <!-- نموذج إنشاء حساب جديد -->
+        <div id="signupSection" class="hidden">
+            <div class="logo-area">
+                <i class="fa-solid fa-user-plus"></i>
+                <h2>إنشاء حساب جديد</h2>
             </div>
-            <div class="form-group">
-                <label>كلمة المرور</label>
-                <input type="password" id="password" required placeholder="********">
+            <form id="signupForm">
+                <div class="form-group">
+                    <label>البريد الإلكتروني أو رقم الجوال</label>
+                    <input type="text" id="signupIdentifier" required placeholder="example@domain.com أو 05xxxxxxxx">
+                    <small style="color: var(--text-muted); font-size: 11px;">(إذا أدخلت رقم جوال، سيتم ربطه بنظام الحسابات)</small>
+                </div>
+                <div class="form-group">
+                    <label>كلمة المرور (6 أحرف/أرقام على الأقل)</label>
+                    <input type="password" id="signupPassword" required placeholder="********">
+                </div>
+                <div class="form-group">
+                    <label>تأكيد كلمة المرور</label>
+                    <input type="password" id="signupConfirmPassword" required placeholder="********">
+                </div>
+                <button type="submit" class="btn-submit" id="signupBtn">إنشاء الحساب</button>
+            </form>
+            <div class="toggle-link">
+                لديك حساب بالفعل؟ <span id="toLogin">تسجيل الدخول</span>
             </div>
-            <button type="submit" class="btn-submit">تسجيل الدخول</button>
-            <p id="error-msg"></p>
-        </form>
+        </div>
+
+        <p id="msg"></p>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyBoOYPofBjLF8w9RwusNUVXf-ZiFgklx8c",
@@ -151,16 +213,43 @@
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        const ADMIN_EMAIL = "admin@lamahcarwash.com"; // إيميل التاجر
+        const ADMIN_EMAIL = "admin@lamahcarwash.com";
+
+        // العناصر
+        const loginSection = document.getElementById('loginSection');
+        const signupSection = document.getElementById('signupSection');
+        const toSignup = document.getElementById('toSignup');
+        const toLogin = document.getElementById('toLogin');
+        const msg = document.getElementById('msg');
 
         const loginForm = document.getElementById('loginForm');
-        const errorMsg = document.getElementById('error-msg');
+        const signupForm = document.getElementById('signupForm');
 
+        // التبديل بين النماذج
+        toSignup.addEventListener('click', () => {
+            loginSection.classList.add('hidden');
+            signupSection.classList.remove('hidden');
+            msg.textContent = "";
+        });
+
+        toLogin.addEventListener('click', () => {
+            signupSection.classList.add('hidden');
+            loginSection.classList.remove('hidden');
+            msg.textContent = "";
+        });
+
+        // عملية تسجيل الدخول
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const email = document.getElementById('email').value;
-            const password = document.getElementById('password').value;
+            msg.textContent = "";
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const loginBtn = document.getElementById('loginBtn');
+
+            loginBtn.disabled = true;
+            loginBtn.textContent = "جاري تسجيل الدخول...";
 
             try {
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -172,7 +261,80 @@
                     window.location.href = 'index.html';
                 }
             } catch (error) {
-                errorMsg.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+                msg.className = "error-text";
+                msg.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
+                loginBtn.disabled = false;
+                loginBtn.textContent = "تسجيل الدخول";
+            }
+        });
+
+        // عملية إنشاء حساب جديد مع التحقق
+        signupForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            msg.textContent = "";
+
+            const identifier = document.getElementById('signupIdentifier').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('signupConfirmPassword').value;
+            const signupBtn = document.getElementById('signupBtn');
+
+            // التحقق من تطابق كلمة المرور
+            if (password !== confirmPassword) {
+                msg.className = "error-text";
+                msg.textContent = "كلمتا المرور غير متطابقتين!";
+                return;
+            }
+
+            // التحقق من طول كلمة المرور
+            if (password.length < 6) {
+                msg.className = "error-text";
+                msg.textContent = "كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.";
+                return;
+            }
+
+            // معالجة المدخل (بريد أو رقم جوال)
+            let emailToUse = identifier;
+            let isPhone = /^[0-9]+$/.test(identifier);
+
+            if (isPhone) {
+                if (identifier.length < 9) {
+                    msg.className = "error-text";
+                    msg.textContent = "رقم الجوال غير صحيح.";
+                    return;
+                }
+                emailToUse = `${identifier}@lamah.phone`;
+            }
+
+            signupBtn.disabled = true;
+            signupBtn.textContent = "جاري إنشاء الحساب...";
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, emailToUse, password);
+                const user = userCredential.user;
+
+                await setDoc(doc(db, "users", user.uid), {
+                    identifier: identifier,
+                    created_at: new Date().toISOString()
+                });
+
+                msg.className = "success-text";
+                msg.textContent = "تم إنشاء الحساب بنجاح! جاري التوجيه...";
+                setTimeout(() => {
+                    window.location.href = 'index.html';
+                }, 1500);
+
+            } catch (error) {
+                console.error(error);
+                msg.className = "error-text";
+                if (error.code === 'auth/email-already-in-use') {
+                    msg.textContent = "هذا البريد أو رقم الجوال مستخدم مسبقاً.";
+                } else if (error.code === 'auth/invalid-email') {
+                    msg.textContent = "صيغة البريد الإلكتروني غير صحيحة.";
+                } else {
+                    msg.textContent = "حدث خطأ أثناء التسجيل، يرجى المحاولة مرة أخرى.";
+                }
+                signupBtn.disabled = false;
+                signupBtn.textContent = "إنشاء الحساب";
             }
         });
     </script>
