@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>مغسلة لمى - الاشتراكات</title>
-    <!-- استبدلي أو تأكدي من روابط التنسيق حسب مشروعك -->
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -15,16 +14,16 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 pb-20">
+<body class="bg-gray-50 pb-28">
 
-    <!-- الهيدر أو العنوان -->
+    <!-- الهيدر -->
     <header class="bg-white shadow-sm py-4 px-6 text-center mb-6">
-        <h1 class="text-xl font-bold text-blue-900">اشتراكاتي</h1>
+        <h1 class="text-xl font-bold text-blue-900">اشتراكاتي وباقاتي</h1>
     </header>
 
     <main class="max-w-md mx-auto px-4">
         
-        <!-- حالة 1: المستخدم لديه اشتراك نشط (يظهر ديناميكياً إذا وُجد اشتراك) -->
+        <!-- 1. حالة: الاشتراك النشط (يظهر إذا كان لديه اشتراك مسبق) -->
         <div id="active-subscription" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-blue-100 mb-6">
             <div class="flex items-center justify-between mb-4">
                 <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-semibold">نشط</span>
@@ -38,21 +37,66 @@
             </div>
         </div>
 
-        <!-- حالة 2: المستخدم ليس لديه اشتراك (تظهر افتراضياً) -->
-        <div id="no-subscription" class="bg-white p-8 rounded-2xl shadow-sm text-center border border-gray-100 mt-10">
-            <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
-                <i class="fa-solid fa-box-open"></i>
+        <!-- 2. قسم الباقات المتاحة (تظهر كبطاقات ومربعات للاختيار) -->
+        <div id="available-packages">
+            <div class="text-center mb-6">
+                <h3 class="text-lg font-bold text-gray-800">الباقات المتاحة للاشتراك</h3>
+                <p class="text-xs text-gray-500 mt-1">اختر الباقة المناسبة لك واستمتع براحة التنظيف</p>
             </div>
-            <h3 class="text-lg font-bold text-gray-800 mb-2">لا يوجد اشتراك نشط</h3>
-            <p class="text-sm text-gray-500 mb-6">عذراً، ليس لديك أي اشتراك حالي. استمتع بعروضنا الشهرية وريح راسك من التنظيف!</p>
-            <a href="index.html" class="inline-block bg-blue-900 text-white text-sm font-semibold py-3 px-6 rounded-xl shadow hover:bg-blue-800 transition">
-                تصفح الباقات المتاحة
-            </a>
+
+            <div class="space-y-4">
+                <!-- الباقة الأولى: العادية -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 hover:border-blue-300 transition relative">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <span class="text-xs bg-blue-50 text-blue-700 px-2.5 py-1 rounded-lg font-medium">الأكثر طلباً</span>
+                            <h4 class="font-bold text-gray-800 text-base mt-2">الباقة الشهرية العادية</h4>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-lg font-extrabold text-blue-900">149</span>
+                            <span class="text-xs text-gray-500"> ر.س / شهرياً</span>
+                        </div>
+                    </div>
+                    <ul class="text-xs text-gray-600 space-y-2 mb-4">
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> 4 غسلات شاملة للسيارة</li>
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> تنظيف داخلي وخارجي</li>
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> أولوية في الحجز</li>
+                    </ul>
+                    <button onclick="selectPackage('الباقة الشهرية العادية', 149)" class="w-full bg-blue-50 text-blue-900 hover:bg-blue-900 hover:text-white text-sm font-semibold py-2.5 rounded-xl transition text-center block">
+                        اختيار الباقة
+                    </button>
+                </div>
+
+                <!-- الباقة الثانية: المميزة -->
+                <div class="bg-white p-5 rounded-2xl shadow-sm border-2 border-blue-900 relative">
+                    <div class="absolute -top-3 left-4 bg-blue-900 text-white text-[10px] px-3 py-0.5 rounded-full font-bold">
+                        توفير أكبر
+                    </div>
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <span class="text-xs bg-purple-50 text-purple-700 px-2.5 py-1 rounded-lg font-medium">VIP</span>
+                            <h4 class="font-bold text-gray-800 text-base mt-2">الباقة الشهرية المميزة</h4>
+                        </div>
+                        <div class="text-left">
+                            <span class="text-lg font-extrabold text-blue-900">199</span>
+                            <span class="text-xs text-gray-500"> ر.س / شهرياً</span>
+                        </div>
+                    </div>
+                    <ul class="text-xs text-gray-600 space-y-2 mb-4">
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> 4 غسلات + غسلة إضافية مجانية</li>
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> تلميع حواف و تعطير فاخر</li>
+                        <li><i class="fa-solid fa-check text-green-500 ml-1.5"></i> خدمة سريعة في أي وقت</li>
+                    </ul>
+                    <button onclick="selectPackage('الباقة الشهرية المميزة', 199)" class="w-full bg-blue-900 text-white hover:bg-blue-800 text-sm font-semibold py-2.5 rounded-xl transition text-center block shadow">
+                        اشترك الآن
+                    </button>
+                </div>
+            </div>
         </div>
 
     </main>
 
-    <!-- شريط التنقل السفلي (Navbar) -->
+    <!-- شريط التنقل السفلي -->
     <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-3 px-6 flex justify-around items-center text-xs text-gray-500 shadow-lg">
         <a href="index.html" class="flex flex-col items-center hover:text-blue-900">
             <i class="fa-solid fa-house text-lg mb-1"><span>الرئيسية</span></i>
@@ -74,12 +118,21 @@
     </nav>
 
     <script>
-        // مثال برمجي بسيط لاحقاً للربط بقاعدة البيانات:
-        // const hasSubscription = false; // اجعلها true إذا كان لديه اشتراك
-        // if (hasSubscription) {
-        //     document.getElementById('active-subscription').classList.remove('hidden');
-        //     document.getElementById('no-subscription').classList.add('hidden');
-        // }
+        function selectPackage(packageName, packagePrice) {
+            // تخزين بيانات الباقة المؤقتة بنفس مفتاح صفحة الدفع (tempBooking)
+            const bookingData = {
+                serviceName: packageName,
+                price: packagePrice,
+                carType: "اشتراك شهري",
+                date: "فوري",
+                time: "باقة نشطة"
+            };
+            
+            localStorage.setItem('tempBooking', JSON.stringify(bookingData));
+            
+            // التوجيه التلقائي إلى صفحة الدفع
+            window.location.href = "checkout.html";
+        }
     </script>
 </body>
 </html>
