@@ -30,22 +30,35 @@
 
         .login-card {
             background: var(--card-bg);
-            padding: 30px;
+            padding: 35px 30px;
             border-radius: 16px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
             width: 100%;
             max-width: 400px;
             border: 1px solid var(--border-color);
+            box-sizing: border-box;
+        }
+
+        .logo-area {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-area i {
+            font-size: 40px;
+            color: var(--primary);
+            margin-bottom: 10px;
         }
 
         h2 {
             text-align: center;
-            color: var(--primary);
+            color: var(--text-main);
             margin-bottom: 24px;
+            font-size: 22px;
         }
 
         .form-group {
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
 
         label {
@@ -53,22 +66,24 @@
             margin-bottom: 6px;
             font-weight: 600;
             font-size: 14px;
+            color: var(--text-main);
         }
 
         input {
             width: 100%;
-            padding: 10px 14px;
+            padding: 12px 14px;
             border: 1px solid var(--border-color);
-            border-radius: 8px;
+            border-radius: 10px;
             font-family: 'Cairo', sans-serif;
             box-sizing: border-box;
             outline: none;
             transition: 0.2s;
+            font-size: 14px;
         }
 
         input:focus {
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
         }
 
         .btn-submit {
@@ -77,7 +92,7 @@
             background-color: var(--primary);
             color: white;
             border: none;
-            border-radius: 8px;
+            border-radius: 10px;
             font-family: 'Cairo', sans-serif;
             font-weight: 700;
             font-size: 16px;
@@ -94,14 +109,18 @@
             color: #dc2626;
             text-align: center;
             font-size: 13px;
-            margin-top: 12px;
+            margin-top: 14px;
+            font-weight: 600;
         }
     </style>
 </head>
 <body>
 
     <div class="login-card">
-        <h2>تسجيل الدخول</h2>
+        <div class="logo-area">
+            <i class="fa-solid fa-car-burst"></i>
+            <h2>تسجيل الدخول</h2>
+        </div>
         <form id="loginForm">
             <div class="form-group">
                 <label>البريد الإلكتروني</label>
@@ -111,16 +130,13 @@
                 <label>كلمة المرور</label>
                 <input type="password" id="password" required placeholder="********">
             </div>
-            <button type="submit" class="btn-submit">دخول</button>
+            <button type="submit" class="btn-submit">تسجيل الدخول</button>
             <p id="error-msg"></p>
         </form>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js"; // or auth module
-
-        // استبدل هذا برابط أوامر فايربيس المعتمد لديك
         import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -136,8 +152,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        // [أدخلي هنا إيميل التاجر الخاص بالمغسلة]
-        const ADMIN_EMAIL = "admin@lamahcarwash.com"; // يمكنك تغييره للإيميل الذي تفضلينه
+        const ADMIN_EMAIL = "admin@lamahcarwash.com"; // إيميل التاجر
 
         const loginForm = document.getElementById('loginForm');
         const errorMsg = document.getElementById('error-msg');
@@ -151,14 +166,13 @@
                 const userCredential = await signInWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
 
-                // التحقق هل هو التاجر أو مستخدم عادي
                 if (user.email === ADMIN_EMAIL) {
                     window.location.href = 'admin.html';
                 } else {
-                    window.location.href = 'index.html'; // أو صفحة الحجز الخاصة بالعميل
+                    window.location.href = 'index.html';
                 }
             } catch (error) {
-                errorMsg.textContent = "خطأ في البريد الإلكتروني أو كلمة المرور.";
+                errorMsg.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
             }
         });
     </script>
