@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>تسجيل الدخول - مغسلة لمعة ونقاء</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
             --primary: #2563eb;
@@ -20,30 +21,31 @@
             font-family: 'Cairo', sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
-            margin: 0;
-            padding: 20px;
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 100vh;
+            height: 100vh;
+            margin: 0;
         }
 
-        .form-container {
-            width: 100%;
-            max-width: 420px;
+        .login-card {
             background: var(--card-bg);
             padding: 30px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-            box-sizing: border-box;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
         }
 
         h2 {
             text-align: center;
             color: var(--primary);
-            font-weight: 700;
             margin-bottom: 24px;
-            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
         }
 
         label {
@@ -51,91 +53,74 @@
             margin-bottom: 6px;
             font-weight: 600;
             font-size: 14px;
-            color: var(--text-main);
         }
 
         input {
             width: 100%;
-            padding: 12px 14px;
-            margin-bottom: 16px;
+            padding: 10px 14px;
             border: 1px solid var(--border-color);
-            border-radius: 10px;
+            border-radius: 8px;
             font-family: 'Cairo', sans-serif;
-            font-size: 14px;
-            background-color: #fff;
             box-sizing: border-box;
-            transition: all 0.3s ease;
+            outline: none;
+            transition: 0.2s;
         }
 
         input:focus {
-            outline: none;
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
         }
 
-        button {
+        .btn-submit {
             width: 100%;
             padding: 12px;
-            border: none;
-            border-radius: 10px;
-            font-family: 'Cairo', sans-serif;
-            font-size: 16px;
-            font-weight: 700;
-            cursor: pointer;
             background-color: var(--primary);
             color: white;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
             margin-top: 10px;
-            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
-            transition: background-color 0.2s ease, transform 0.1s ease;
         }
 
-        button:hover {
+        .btn-submit:hover {
             background-color: var(--primary-dark);
         }
 
-        button:active {
-            transform: scale(0.98);
-        }
-
-        .switch-text {
+        #error-msg {
+            color: #dc2626;
             text-align: center;
-            margin-top: 20px;
-            font-size: 14px;
-            color: var(--text-muted);
-        }
-
-        .switch-text a {
-            color: var(--primary);
-            text-decoration: none;
-            font-weight: 700;
-        }
-
-        .switch-text a:hover {
-            text-decoration: underline;
+            font-size: 13px;
+            margin-top: 12px;
         }
     </style>
 </head>
 <body>
 
-    <div class="form-container">
+    <div class="login-card">
         <h2>تسجيل الدخول</h2>
         <form id="loginForm">
-            <label>البريد الإلكتروني:</label>
-            <input type="email" id="email" placeholder="name@example.com" required>
-
-            <label>كلمة المرور:</label>
-            <input type="password" id="password" placeholder="••••••••" required>
-
-            <button type="submit">دخول</button>
+            <div class="form-group">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="email" required placeholder="example@domain.com">
+            </div>
+            <div class="form-group">
+                <label>كلمة المرور</label>
+                <input type="password" id="password" required placeholder="********">
+            </div>
+            <button type="submit" class="btn-submit">دخول</button>
+            <p id="error-msg"></p>
         </form>
-
-        <div class="switch-text">
-            ليس لديك حساب؟ <a href="signup.html">إنشاء حساب جديد</a>
-        </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-firestore.js"; // or auth module
+
+        // استبدل هذا برابط أوامر فايربيس المعتمد لديك
         import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-auth.js";
 
         const firebaseConfig = {
@@ -151,19 +136,29 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
 
-        const form = document.getElementById('loginForm');
-        form.addEventListener('submit', async (e) => {
+        // [أدخلي هنا إيميل التاجر الخاص بالمغسلة]
+        const ADMIN_EMAIL = "admin@lamahcarwash.com"; // يمكنك تغييره للإيميل الذي تفضلينه
+
+        const loginForm = document.getElementById('loginForm');
+        const errorMsg = document.getElementById('error-msg');
+
+        loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
             try {
-                await signInWithEmailAndPassword(auth, email, password);
-                alert('تم تسجيل الدخول بنجاح!');
-                window.location.href = 'index.html';
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                // التحقق هل هو التاجر أو مستخدم عادي
+                if (user.email === ADMIN_EMAIL) {
+                    window.location.href = 'admin.html';
+                } else {
+                    window.location.href = 'index.html'; // أو صفحة الحجز الخاصة بالعميل
+                }
             } catch (error) {
-                console.error("خطأ في تسجيل الدخول: ", error);
-                alert('خطأ في البريد أو كلمة المرور، تأكد من بياناتك.');
+                errorMsg.textContent = "خطأ في البريد الإلكتروني أو كلمة المرور.";
             }
         });
     </script>
