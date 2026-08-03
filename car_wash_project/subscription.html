@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مغسلة لمى - الاشتراكات</title>
+    <!-- استبدلي أو تأكدي من روابط التنسيق حسب مشروعك -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 pb-20">
+
+    <!-- الهيدر أو العنوان -->
+    <header class="bg-white shadow-sm py-4 px-6 text-center mb-6">
+        <h1 class="text-xl font-bold text-blue-900">اشتراكاتي</h1>
+    </header>
+
+    <main class="max-w-md mx-auto px-4">
+        
+        <!-- حالة 1: المستخدم لديه اشتراك نشط (يظهر ديناميكياً إذا وُجد اشتراك) -->
+        <div id="active-subscription" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-blue-100 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-semibold">نشط</span>
+                <i class="fa-solid fa-box-archive text-blue-600 text-xl"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-1">الباقة الشهرية المميزة</h3>
+            <p class="text-sm text-gray-500 mb-4">اشتراك 4 غسلات مع غسلة إضافية مجانية</p>
+            <div class="border-t pt-4 flex justify-between text-sm">
+                <span class="text-gray-500">الغسلات المتبقية:</span>
+                <span class="font-bold text-blue-900">3 غسلات</span>
+            </div>
+        </div>
+
+        <!-- حالة 2: المستخدم ليس لديه اشتراك (تظهر افتراضياً) -->
+        <div id="no-subscription" class="bg-white p-8 rounded-2xl shadow-sm text-center border border-gray-100 mt-10">
+            <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-bold text-gray-800 mb-2">لا يوجد اشتراك نشط</h3>
+            <p class="text-sm text-gray-500 mb-6">عذراً، ليس لديك أي اشتراك حالي. استمتع بعروضنا الشهرية وريح راسك من التنظيف!</p>
+            <a href="index.html" class="inline-block bg-blue-900 text-white text-sm font-semibold py-3 px-6 rounded-xl shadow hover:bg-blue-800 transition">
+                تصفح الباقات المتاحة
+            </a>
+        </div>
+
+    </main>
+
+    <!-- شريط التنقل السفلي (Navbar) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 py-3 px-6 flex justify-around items-center text-xs text-gray-500 shadow-lg">
+        <a href="index.html" class="flex flex-col items-center hover:text-blue-900">
+            <i class="fa-solid fa-house text-lg mb-1"><span>الرئيسية</span></i>
+        </a>
+        <a href="orders.html" class="flex flex-col items-center hover:text-blue-900">
+            <i class="fa-solid fa-file-lines text-lg mb-1"><span>الطلبات</span></i>
+        </a>
+        <div class="relative -top-5">
+            <a href="booking.html" class="w-12 h-12 bg-blue-900 text-white rounded-full flex items-center justify-center shadow-lg hover:bg-blue-800 transition">
+                <i class="fa-solid fa-plus text-lg"></i>
+            </a>
+        </div>
+        <a href="subscription.html" class="flex flex-col items-center text-blue-900 font-bold">
+            <i class="fa-solid fa-star text-lg mb-1"><span>الاشتراكات</span></i>
+        </a>
+        <a href="account.html" class="flex flex-col items-center hover:text-blue-900">
+            <i class="fa-solid fa-user text-lg mb-1"><span>حسابي</span></i>
+        </a>
+    </nav>
+
+    <script>
+        // مثال برمجي بسيط لاحقاً للربط بقاعدة البيانات:
+        // const hasSubscription = false; // اجعلها true إذا كان لديه اشتراك
+        // if (hasSubscription) {
+        //     document.getElementById('active-subscription').classList.remove('hidden');
+        //     document.getElementById('no-subscription').classList.add('hidden');
+        // }
+    </script>
+</body>
+</html>
